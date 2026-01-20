@@ -1,0 +1,68 @@
+package io.hhplus.tdd.point;
+
+import io.hhplus.tdd.database.PointHistoryTable;
+import io.hhplus.tdd.database.UserPointTable;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * 포인트 비즈니스 로직을 처리하는 서비스
+ */
+@Service
+public class PointService {
+
+    private final UserPointTable userPointTable;
+    private final PointHistoryTable pointHistoryTable;
+
+    public PointService(UserPointTable userPointTable, PointHistoryTable pointHistoryTable) {
+        this.userPointTable = userPointTable;
+        this.pointHistoryTable = pointHistoryTable;
+    }
+
+    /**
+     * 특정 유저의 포인트를 조회합니다.
+     * 
+     * @param id 유저 ID
+     * @return 유저의 포인트 정보
+     */
+    public UserPoint getUserPoint(long id) {
+        // TODO: 구현 필요
+        return null;
+    }
+
+    /**
+     * 특정 유저의 포인트 충전/사용 내역을 조회합니다.
+     * 
+     * @param id 유저 ID
+     * @return 포인트 내역 리스트
+     */
+    public List<PointHistory> getPointHistories(long id) {
+        // TODO: 구현 필요
+        return null;
+    }
+
+    /**
+     * 특정 유저의 포인트를 충전합니다.
+     * 
+     * @param id     유저 ID
+     * @param amount 충전할 포인트
+     * @return 충전 후 유저의 포인트 정보
+     */
+    public UserPoint chargePoint(long id, long amount) {
+        // TODO: 구현 필요
+        return null;
+    }
+
+    /**
+     * 특정 유저의 포인트를 사용합니다.
+     * 
+     * @param id     유저 ID
+     * @param amount 사용할 포인트
+     * @return 사용 후 유저의 포인트 정보
+     */
+    public UserPoint usePoint(long id, long amount) {
+        // TODO: 구현 필요
+        return null;
+    }
+}
