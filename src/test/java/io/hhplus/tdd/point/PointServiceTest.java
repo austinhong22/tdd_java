@@ -6,6 +6,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -252,5 +254,127 @@ class PointServiceTest {
                 IllegalArgumentException.class,
                 () -> pointService.usePoint(userId, invalidAmount)
         );
+    }
+
+    /**
+     * [포인트 내역 조회 테스트]
+     * 사유: 거래 내역이 없는 유저는 빈 리스트를 반환해야 합니다.
+     */
+    @Test
+    @DisplayName("거래 내역이 없는 유저의 내역 조회 시 빈 리스트 반환")
+    void getPointHistories_WhenNoHistory_ReturnsEmptyList() {
+        // given
+        long userId = 1L;
+
+        // when
+        List<PointHistory> histories = pointService.getPointHistories(userId);
+
+        // then
+        assertNotNull(histories);
+        assertTrue(histories.isEmpty());
+    }
+
+    /**
+     * [포인트 내역 조회 테스트]
+     * 사유: 충전 후 내역 조회 시 충전 내역이 기록되어야 합니다.
+     */
+    @Test
+    @DisplayName("충전 후 내역 조회 시 CHARGE 타입의 내역 존재")
+    void getPointHistories_AfterCharge_ReturnsChargeHistory() {
+        // given
+        long userId = 1L;
+        long chargeAmount = 5000L;
+        pointService.chargePoint(userId, chargeAmount);
+
+        // when
+        List<PointHistory> histories = pointService.getPointHistories(userId);
+
+        // then
+        assertEquals(1, histories.size());
+        PointHistory history = histories.get(0);
+        assertEquals(userId, history.userId());
+        assertEquals(chargeAmount, history.amount());
+        assertEquals(TransactionType.CHARGE, history.type());
+    }
+
+    /**
+     * [포인트 내역 조회 테스트]
+     * 사유: 사용 후 내역 조회 시 사용 내역이 기록되어야 합니다.
+     */
+    @Test
+    @DisplayName("사용 후 내역 조회 시 USE 타입의 내역 존재")
+    void getPointHistories_AfterUse_ReturnsUseHistory() {
+        // given
+        long userId = 1L;
+        long chargeAmount = 10000L;
+        long useAmount = 3000L;
+        pointService.chargePoint(userId, chargeAmount);
+        pointService.usePoint(userId, useAmount);
+
+        // when
+        List<PointHistory> histories = pointService.getPointHistories(userId);
+
+        // then
+        assertEquals(2, histories.size());
+        
+        // 충전 내역 확인
+        PointHistory chargeHistory = histories.get(0);
+        assertEquals(TransactionType.CHARGE, chargeHistory.type());
+        assertEquals(chargeAmount, chargeHistory.amount());
+        
+        // 사용 내역 확인
+        PointHistory useHistory = histories.get(1);
+        assertEquals(TransactionType.USE, useHistory.type());
+        assertEquals(useAmount, useHistory.amount());
+    }
+
+    /**
+     * [포인트 내역 조회 테스트]
+     * 사유: 여러 번의 거래 후 모든 내역이 순서대로 조회되어야 합니다.
+     */
+    @Test
+    @DisplayName("여러 거래 후 모든 내역 조회")
+    void getPointHistories_MultipleTransactions_ReturnsAllHistories() {
+        // given
+        long userId = 1L;
+        pointService.chargePoint(userId, 5000L);
+        pointService.chargePoint(userId, 3000L);
+        pointService.usePoint(userId, 2000L);
+        pointService.usePoint(userId, 1000L);
+
+        // when
+        List<PointHistory> histories = pointService.getPointHistories(userId);
+
+        // then
+        assertEquals(4, histories.size());
+        assertEquals(TransactionType.CHARGE, histories.get(0).type());
+        assertEquals(TransactionType.CHARGE, histories.get(1).type());
+        assertEquals(TransactionType.USE, histories.get(2).type());
+        assertEquals(TransactionType.USE, histories.get(3).type());
+    }
+
+    /**
+     * [포인트 내역 조회 테스트]
+     * 사유: 특정 유저의 내역만 조회되어야 하며, 다른 유저의 내역은 포함되지 않아야 합니다.
+     */
+    @Test
+    @DisplayName("특정 유저의 내역만 조회")
+    void getPointHistories_OnlyReturnsSpecificUserHistory() {
+        // given
+        long userId1 = 1L;
+        long userId2 = 2L;
+        pointService.chargePoint(userId1, 5000L);
+        pointService.chargePoint(userId2, 3000L);
+
+        // when
+        List<PointHistory> user1Histories = pointService.getPointHistories(userId1);
+        List<PointHistory> user2Histories = pointService.getPointHistories(userId2);
+
+        // then
+        assertEquals(1, user1Histories.size());
+        assertEquals(userId1, user1Histories.get(0).userId());
+        
+        assertEquals(1, user2Histories.size());
+        assertEquals(userId2, user2Histories.get(0).userId());
     }
 }
