@@ -37,8 +37,7 @@ public class PointService {
      * @return 포인트 내역 리스트
      */
     public List<PointHistory> getPointHistories(long id) {
-        // TODO: 구현 필요
-        return null;
+        return pointHistoryTable.selectAllByUserId(id);
     }
 
     /**
