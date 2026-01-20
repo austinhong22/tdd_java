@@ -47,10 +47,25 @@ public class PointService {
      * @param id     유저 ID
      * @param amount 충전할 포인트
      * @return 충전 후 유저의 포인트 정보
+     * @throws IllegalArgumentException 충전 금액이 0 이하일 경우
      */
     public UserPoint chargePoint(long id, long amount) {
-        // TODO: 구현 필요
-        return null;
+        // 충전 금액 검증
+        if (amount <= 0) {
+            throw new IllegalArgumentException("충전 금액은 0보다 커야 합니다.");
+        }
+
+        // 현재 포인트 조회
+        UserPoint currentPoint = userPointTable.selectById(id);
+
+        // 포인트 업데이트
+        long newAmount = currentPoint.point() + amount;
+        UserPoint updatedPoint = userPointTable.insertOrUpdate(id, newAmount);
+
+        // 히스토리 기록
+        pointHistoryTable.insert(id, amount, TransactionType.CHARGE, updatedPoint.updateMillis());
+
+        return updatedPoint;
     }
 
     /**
