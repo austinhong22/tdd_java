@@ -27,8 +27,7 @@ public class PointService {
      * @return 유저의 포인트 정보
      */
     public UserPoint getUserPoint(long id) {
-        // TODO: 구현 필요
-        return null;
+        return userPointTable.selectById(id);
     }
 
     /**
