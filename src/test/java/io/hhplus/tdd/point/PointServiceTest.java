@@ -137,4 +137,120 @@ class PointServiceTest {
                 () -> pointService.chargePoint(userId, invalidAmount)
         );
     }
+
+    /**
+     * [포인트 사용 테스트]
+     * 사유: 충분한 잔고가 있을 때 포인트를 사용하면 정확한 금액이 차감되어야 합니다.
+     */
+    @Test
+    @DisplayName("포인트 사용 성공")
+    void usePoint_WithSufficientBalance_Success() {
+        // given
+        long userId = 1L;
+        long existingAmount = 10000L;
+        long useAmount = 3000L;
+        userPointTable.insertOrUpdate(userId, existingAmount);
+
+        // when
+        UserPoint result = pointService.usePoint(userId, useAmount);
+
+        // then
+        assertEquals(userId, result.id());
+        assertEquals(existingAmount - useAmount, result.point());
+    }
+
+    /**
+     * [포인트 사용 테스트]
+     * 사유: 보유한 포인트를 모두 사용하면 잔액이 0이 되어야 합니다.
+     */
+    @Test
+    @DisplayName("전액 사용 시 잔액 0")
+    void usePoint_UseAllPoints_ResultsInZero() {
+        // given
+        long userId = 1L;
+        long existingAmount = 5000L;
+        userPointTable.insertOrUpdate(userId, existingAmount);
+
+        // when
+        UserPoint result = pointService.usePoint(userId, existingAmount);
+
+        // then
+        assertEquals(0, result.point());
+    }
+
+    /**
+     * [포인트 사용 테스트 - 예외]
+     * 사유: 잔고가 부족한 상태에서 포인트를 사용하려고 하면 예외가 발생해야 합니다. (요구사항 필수)
+     */
+    @Test
+    @DisplayName("잔고 부족 시 포인트 사용 실패")
+    void usePoint_WithInsufficientBalance_ThrowsException() {
+        // given
+        long userId = 1L;
+        long existingAmount = 1000L;
+        long useAmount = 2000L;
+        userPointTable.insertOrUpdate(userId, existingAmount);
+
+        // when & then
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> pointService.usePoint(userId, useAmount)
+        );
+    }
+
+    /**
+     * [포인트 사용 테스트 - 예외]
+     * 사유: 포인트가 없는 상태에서 사용을 시도하면 예외가 발생해야 합니다.
+     */
+    @Test
+    @DisplayName("포인트가 없는 상태에서 사용 시도 시 예외 발생")
+    void usePoint_WithZeroBalance_ThrowsException() {
+        // given
+        long userId = 1L;
+        long useAmount = 1000L;
+
+        // when & then
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> pointService.usePoint(userId, useAmount)
+        );
+    }
+
+    /**
+     * [포인트 사용 테스트 - 예외]
+     * 사유: 0 이하의 금액으로 사용을 시도하면 예외가 발생해야 합니다.
+     */
+    @Test
+    @DisplayName("0원 사용 시도 시 예외 발생")
+    void usePoint_WithZeroAmount_ThrowsException() {
+        // given
+        long userId = 1L;
+        long invalidAmount = 0L;
+        userPointTable.insertOrUpdate(userId, 10000L);
+
+        // when & then
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> pointService.usePoint(userId, invalidAmount)
+        );
+    }
+
+    /**
+     * [포인트 사용 테스트 - 예외]
+     * 사유: 음수 금액으로 사용을 시도하면 예외가 발생해야 합니다.
+     */
+    @Test
+    @DisplayName("음수 금액 사용 시도 시 예외 발생")
+    void usePoint_WithNegativeAmount_ThrowsException() {
+        // given
+        long userId = 1L;
+        long invalidAmount = -1000L;
+        userPointTable.insertOrUpdate(userId, 10000L);
+
+        // when & then
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> pointService.usePoint(userId, invalidAmount)
+        );
+    }
 }
