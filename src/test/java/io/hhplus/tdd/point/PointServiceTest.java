@@ -118,8 +118,7 @@ class PointServiceTest {
         // when & then
         assertThrows(
                 IllegalArgumentException.class,
-                () -> pointService.chargePoint(userId, invalidAmount)
-        );
+                () -> pointService.chargePoint(userId, invalidAmount));
     }
 
     /**
@@ -136,8 +135,7 @@ class PointServiceTest {
         // when & then
         assertThrows(
                 IllegalArgumentException.class,
-                () -> pointService.chargePoint(userId, invalidAmount)
-        );
+                () -> pointService.chargePoint(userId, invalidAmount));
     }
 
     /**
@@ -196,8 +194,7 @@ class PointServiceTest {
         // when & then
         assertThrows(
                 IllegalArgumentException.class,
-                () -> pointService.usePoint(userId, useAmount)
-        );
+                () -> pointService.usePoint(userId, useAmount));
     }
 
     /**
@@ -214,8 +211,7 @@ class PointServiceTest {
         // when & then
         assertThrows(
                 IllegalArgumentException.class,
-                () -> pointService.usePoint(userId, useAmount)
-        );
+                () -> pointService.usePoint(userId, useAmount));
     }
 
     /**
@@ -233,8 +229,7 @@ class PointServiceTest {
         // when & then
         assertThrows(
                 IllegalArgumentException.class,
-                () -> pointService.usePoint(userId, invalidAmount)
-        );
+                () -> pointService.usePoint(userId, invalidAmount));
     }
 
     /**
@@ -252,8 +247,7 @@ class PointServiceTest {
         // when & then
         assertThrows(
                 IllegalArgumentException.class,
-                () -> pointService.usePoint(userId, invalidAmount)
-        );
+                () -> pointService.usePoint(userId, invalidAmount));
     }
 
     /**
@@ -316,12 +310,12 @@ class PointServiceTest {
 
         // then
         assertEquals(2, histories.size());
-        
+
         // 충전 내역 확인
         PointHistory chargeHistory = histories.get(0);
         assertEquals(TransactionType.CHARGE, chargeHistory.type());
         assertEquals(chargeAmount, chargeHistory.amount());
-        
+
         // 사용 내역 확인
         PointHistory useHistory = histories.get(1);
         assertEquals(TransactionType.USE, useHistory.type());
@@ -373,7 +367,7 @@ class PointServiceTest {
         // then
         assertEquals(1, user1Histories.size());
         assertEquals(userId1, user1Histories.get(0).userId());
-        
+
         assertEquals(1, user2Histories.size());
         assertEquals(userId2, user2Histories.get(0).userId());
     }
