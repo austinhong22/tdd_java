@@ -62,4 +62,79 @@ class PointServiceTest {
         assertEquals(userId, userPoint.id());
         assertEquals(amount, userPoint.point());
     }
+
+    /**
+     * [포인트 충전 테스트]
+     * 사유: 정상적인 금액으로 포인트를 충전하면 정확한 금액이 추가되어야 합니다.
+     */
+    @Test
+    @DisplayName("포인트 충전 성공")
+    void chargePoint_WithValidAmount_Success() {
+        // given
+        long userId = 1L;
+        long chargeAmount = 5000L;
+
+        // when
+        UserPoint result = pointService.chargePoint(userId, chargeAmount);
+
+        // then
+        assertEquals(userId, result.id());
+        assertEquals(chargeAmount, result.point());
+    }
+
+    /**
+     * [포인트 충전 테스트]
+     * 사유: 기존 포인트에 충전하면 기존 포인트 + 충전 금액이 되어야 합니다.
+     */
+    @Test
+    @DisplayName("기존 포인트에 충전 시 누적")
+    void chargePoint_WithExistingPoint_Accumulates() {
+        // given
+        long userId = 1L;
+        long existingAmount = 3000L;
+        long chargeAmount = 2000L;
+        userPointTable.insertOrUpdate(userId, existingAmount);
+
+        // when
+        UserPoint result = pointService.chargePoint(userId, chargeAmount);
+
+        // then
+        assertEquals(existingAmount + chargeAmount, result.point());
+    }
+
+    /**
+     * [포인트 충전 테스트 - 예외]
+     * 사유: 0 이하의 금액으로 충전을 시도하면 예외가 발생해야 합니다.
+     */
+    @Test
+    @DisplayName("0원 충전 시도 시 예외 발생")
+    void chargePoint_WithZeroAmount_ThrowsException() {
+        // given
+        long userId = 1L;
+        long invalidAmount = 0L;
+
+        // when & then
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> pointService.chargePoint(userId, invalidAmount)
+        );
+    }
+
+    /**
+     * [포인트 충전 테스트 - 예외]
+     * 사유: 음수 금액으로 충전을 시도하면 예외가 발생해야 합니다.
+     */
+    @Test
+    @DisplayName("음수 금액 충전 시도 시 예외 발생")
+    void chargePoint_WithNegativeAmount_ThrowsException() {
+        // given
+        long userId = 1L;
+        long invalidAmount = -1000L;
+
+        // when & then
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> pointService.chargePoint(userId, invalidAmount)
+        );
+    }
 }
